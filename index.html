@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 CDM 2026 — Jeu Entreprise</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1a5c2e;--green2:#2d8a4e;--green-light:#e8f5ec;--green-mid:#c3e6cc;
+  --gold:#f9c700;--silver:#bbb;--bronze:#cd7f32;
+  --bg:#f0f4f0;--white:#fff;--text:#1a1a1a;--muted:#666;--border:#e0e0e0;
+  --red:#b71c1c;--red-bg:#fdecea;--blue:#1a3c8a;--blue-bg:#e8f0fc;
+  --radius:14px;--radius-sm:8px;--shadow:0 2px 10px rgba(0,0,0,.09);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,var(--green) 0%,var(--green2) 100%);color:#fff;text-align:center;padding:22px 16px 18px;position:relative}
+.header h1{font-size:22px;font-weight:800;letter-spacing:-.3px;margin-bottom:3px}
+.header p{font-size:12px;opacity:.8}
+.trophy{font-size:44px;display:block;margin-bottom:8px;animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.container{max-width:540px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.active{display:block}
+.card{background:var(--white);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;outline:none;transition:border .2s;background:#fafafa}
+input:focus{border-color:var(--green);background:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.01em}
+.btn:hover{background:#155227;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-danger{background:#c62828}.btn-danger:hover{background:#b71c1c}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:8px;width:auto}
+.input-group{margin-bottom:14px}
+.error-msg{background:var(--red-bg);color:var(--red);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;margin-bottom:12px;display:none;font-weight:500}
+.success-msg{background:var(--green-light);color:var(--green);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;margin-bottom:12px;display:none;font-weight:500}
+/* NAV */
+.nav-tabs{display:flex;background:var(--white);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px;box-shadow:var(--shadow)}
+.nav-tab{flex:1;padding:9px 2px;font-size:11px;font-weight:700;border:none;border-radius:9px;background:transparent;cursor:pointer;color:var(--muted);transition:all .2s;text-align:center}
+.nav-tab.active{background:var(--green);color:#fff}
+/* SECTIONS */
+.section-title{font-size:16px;font-weight:800;margin-bottom:12px;color:var(--text)}
+.subsection{font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.07em;margin:18px 0 9px;padding-bottom:4px;border-bottom:2px solid var(--green-light)}
+/* MATCH CARD */
+.match-card{background:var(--white);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,.07);border:1px solid #f0f0f0;transition:box-shadow .2s}
+.match-card:hover{box-shadow:var(--shadow)}
+.match-card.played{border-left:3px solid var(--green)}
+.match-card.locked{opacity:.75;pointer-events:none}
+.match-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.match-date{font-size:11px;color:#888;font-weight:600}
+.match-badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700}
+.badge-group{background:var(--green-light);color:var(--green)}
+.badge-ko{background:var(--blue-bg);color:var(--blue)}
+.badge-done{background:#e8f5ec;color:#1a5c2e}
+.teams-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.team-label{flex:1;font-size:13px;font-weight:700;text-align:center;color:#222;line-height:1.3}
+.vs{font-size:11px;color:#bbb;font-weight:800;flex-shrink:0}
+.score-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.score-box{width:52px;text-align:center;padding:8px 4px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:19px;font-weight:800;outline:none;transition:border .2s;background:#fafafa}
+.score-box:focus{border-color:var(--green);background:#fff}
+.score-sep{font-size:18px;color:#ccc;font-weight:800}
+.real-score{display:none;text-align:center;font-size:16px;font-weight:800;color:var(--green);padding:6px;background:var(--green-light);border-radius:8px;margin-bottom:8px}
+.winner-row{display:flex;gap:5px}
+.w-btn{flex:1;padding:7px 2px;font-size:11px;font-weight:700;border:1.5px solid var(--border);border-radius:7px;background:var(--white);cursor:pointer;color:#666;transition:all .2s;text-align:center}
+.w-btn:hover{border-color:var(--green);color:var(--green)}
+.w-btn.sel{background:var(--green);color:#fff;border-color:var(--green)}
+.save-btn-wrap{position:sticky;bottom:16px;margin-top:8px}
+.save-btn{background:var(--green);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:800;width:100%;cursor:pointer;box-shadow:0 4px 18px rgba(26,92,46,.4);transition:all .2s}
+.save-btn:hover{background:#155227;transform:translateY(-1px)}
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:11px 24px;border-radius:30px;font-size:14px;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:999;display:none;white-space:nowrap;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* USER BAR */
+.current-user-bar{background:var(--green-light);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;border:1px solid var(--green-mid)}
+.logout-btn{margin-left:auto;background:var(--white);border:1px solid #ccc;border-radius:7px;padding:5px 11px;font-size:12px;cursor:pointer;font-weight:700;color:#555;transition:all .2s}
+.logout-btn:hover{border-color:var(--green);color:var(--green)}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+/* TABS MINI */
+.tabs-mini{display:flex;gap:6px;margin-bottom:14px}
+.tab-mini{flex:1;padding:8px;font-size:12px;font-weight:700;border:1.5px solid var(--border);border-radius:8px;background:var(--white);cursor:pointer;color:var(--muted);text-align:center;transition:all .2s}
+.tab-mini.active{background:var(--green);color:#fff;border-color:var(--green)}
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:11px;margin-bottom:7px;transition:all .2s}
+.lb-row.rank-1{background:#fff8e1;border:2px solid var(--gold)}
+.lb-row.rank-2{background:#f5f5f5;border:1.5px solid var(--silver)}
+.lb-row.rank-3{background:#fdf1e8;border:1.5px solid var(--bronze)}
+.lb-row.rank-other{background:var(--white);border:1px solid #eee}
+.lb-row.me{outline:2px solid var(--green);outline-offset:1px}
+.rank-medal{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.lb-pts{font-size:22px;font-weight:800;color:var(--green);margin-left:auto;flex-shrink:0}
+/* CHAMPION */
+.champion-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}
+.champ-btn{padding:9px 6px;font-size:11px;font-weight:700;border:1.5px solid var(--border);border-radius:9px;background:var(--white);cursor:pointer;transition:all .2s;text-align:center;color:#333}
+.champ-btn:hover{border-color:var(--green);color:var(--green)}
+.champ-btn.sel{background:var(--green);color:#fff;border-color:var(--green)}
+.champ-pick{background:var(--green-light);border-radius:10px;padding:13px;margin-top:12px;font-size:14px;font-weight:700;color:var(--green);text-align:center;border:1px solid var(--green-mid)}
+/* LEGEND */
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.legend-box{background:#f8faf8;border-radius:10px;padding:11px 13px;border:1px solid var(--green-light)}
+.legend-pts{font-size:24px;font-weight:900;color:var(--green)}
+.legend-label{font-size:12px;color:var(--muted);margin-top:2px}
+.sep{height:1px;background:#eee;margin:16px 0}
+/* PLAYERS GRID */
+.players-grid{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.player-chip{display:flex;align-items:center;gap:10px;background:#f8faf8;border:1.5px solid var(--green-light);border-radius:10px;padding:11px 13px;cursor:pointer;transition:all .2s}
+.player-chip:hover{background:var(--green-light);border-color:var(--green);transform:translateX(3px)}
+.player-chip-name{font-size:14px;font-weight:800}
+.player-chip-sub{font-size:11px;color:#888}
+.pts-pill{background:var(--green);color:#fff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-left:auto}
+/* STEP */
+.step-indicator{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px}
+.step{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#e0e0e0;color:#999;transition:all .3s}
+.step.active{background:var(--green);color:#fff;box-shadow:0 0 0 4px rgba(26,92,46,.15)}
+.step-line{flex:1;height:2px;background:#e0e0e0;max-width:40px;transition:background .3s}
+.step-line.done{background:var(--green)}
+/* ADMIN */
+.admin-btn{position:fixed;bottom:20px;right:16px;width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,.25);z-index:100;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.admin-btn:hover{transform:scale(1.1)}
+.admin-score-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:12px;background:#f8faf8;border-radius:10px;border:1px solid var(--border)}
+.admin-score-row .teams-mini{font-size:12px;font-weight:700;flex:1}
+.admin-score-input{width:44px;text-align:center;padding:6px 2px;border:1.5px solid var(--border);border-radius:7px;font-size:16px;font-weight:800;outline:none}
+.admin-score-input:focus{border-color:var(--green)}
+.admin-sep{font-size:14px;color:#ccc;font-weight:800}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;justify-content:center;align-items:flex-start;padding:20px;overflow-y:auto}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);max-width:500px;width:100%;margin-top:20px;padding:22px;box-shadow:0 8px 40px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#888;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .2s}
+.modal-close:hover{background:#f0f0f0}
+.info-banner{background:var(--green-light);border:1px solid var(--green-mid);border-radius:10px;padding:11px 14px;font-size:12px;color:var(--green);margin-bottom:14px;font-weight:600}
+.pts-diff{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:4px}
+.pts-diff.pos{background:#e8f5ec;color:var(--green)}
+.pts-diff.neg{background:var(--red-bg);color:var(--red)}
+.status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.status-dot.live{background:#e53935;animation:blink 1s infinite}
+.status-dot.done{background:var(--green)}
+.status-dot.upcoming{background:#ccc}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.match-result-badge{font-size:13px;font-weight:800;padding:3px 10px;border-radius:8px;background:var(--green-light);color:var(--green)}
+.total-pts-bar{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.total-pts-num{font-size:32px;font-weight:900}
+.total-pts-label{font-size:12px;opacity:.85}
+/* LOADING */
+#fb-loading{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#fb-loading .spinner{width:42px;height:42px;border:4px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#fb-loading p{font-size:14px;font-weight:700;color:var(--green)}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="fb-loading">
+  <div class="spinner"></div>
+  <p>Connexion à Firebase…</p>
+</div>
+
+<div class="header">
+  <span class="trophy">🏆</span>
+  <h1>Coupe du Monde 2026</h1>
+  <p>11 juin – 19 juillet · USA · Canada · Mexique</p>
+</div>
+
+<div class="container">
+
+<!-- ===================== ÉCRAN LOGIN ===================== -->
+<div id="screen-login" class="screen active">
+  <div class="card">
+    <p class="section-title" style="text-align:center;margin-bottom:4px">Connexion</p>
+    <p style="font-size:13px;color:#888;text-align:center;margin-bottom:16px">Sélectionnez votre nom puis entrez votre code</p>
+    <div class="step-indicator">
+      <div class="step active" id="step1-dot">1</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step" id="step2-dot">2</div>
+    </div>
+    <div id="step1">
+      <p style="font-size:13px;font-weight:600;color:#555;margin-bottom:10px">Qui êtes-vous ?</p>
+      <div class="players-grid" id="players-grid"></div>
+    </div>
+    <div id="step2" style="display:none">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <button onclick="backToStep1()" style="background:none;border:none;cursor:pointer;font-size:22px;color:var(--green)">←</button>
+        <div id="selected-name-display" style="font-size:15px;font-weight:700"></div>
+      </div>
+      <div class="input-group">
+        <label>Code personnel</label>
+        <input type="password" id="inp-password" placeholder="Entrez votre code…" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="error-msg" id="login-error">❌ Code incorrect. Réessayez.</div>
+      <button class="btn" onclick="doLogin()">✅ Accéder à mon espace</button>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <p class="section-title">Système de points</p>
+  <div class="legend-grid">
+    <div class="legend-box"><div class="legend-pts">+5</div><div class="legend-label">Score exact prédit</div></div>
+    <div class="legend-box"><div class="legend-pts">+3</div><div class="legend-label">Bon vainqueur / résultat</div></div>
+    <div class="legend-box"><div class="legend-pts">+1</div><div class="legend-label">Bon nb de buts (1 équipe)</div></div>
+    <div class="legend-box"><div class="legend-pts">+10</div><div class="legend-label">🏆 Champion prédit !</div></div>
+  </div>
+</div>
+
+<!-- ===================== ÉCRAN JEU ===================== -->
+<div id="screen-game" class="screen">
+  <div class="current-user-bar">
+    <span id="user-avatar" class="avatar"></span>
+    <div>
+      <div id="user-name-bar" style="font-size:14px;font-weight:800"></div>
+      <div style="font-size:11px;color:#555">CDM 2026 ⚽</div>
+    </div>
+    <button class="logout-btn" onclick="logOut()">Déconnexion</button>
+  </div>
+
+  <!-- MON SCORE -->
+  <div class="total-pts-bar">
+    <div>
+      <div style="font-size:12px;opacity:.85;margin-bottom:2px">Mes points</div>
+      <div class="total-pts-num" id="my-pts-display">0</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;opacity:.85">Position</div>
+      <div id="my-rank-display" style="font-size:28px;font-weight:900">—</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="ntab-pred" onclick="showPanel('pred')">📋 Pronostics</button>
+    <button class="nav-tab" id="ntab-champ" onclick="showPanel('champ')">⭐ Champion</button>
+    <button class="nav-tab" id="ntab-lb" onclick="showPanel('lb')">🏆 Classement</button>
+  </div>
+
+  <!-- PANEL PRONOSTICS -->
+  <div id="panel-pred">
+    <div class="info-banner">💡 Vos pronostics sont sauvegardés automatiquement. Les matchs déjà joués sont verrouillés.</div>
+    <div class="tabs-mini">
+      <button class="tab-mini active" id="mtab-group" onclick="switchMatchTab('group')">Phase de groupes</button>
+      <button class="tab-mini" id="mtab-ko" onclick="switchMatchTab('ko')">Phase finale</button>
+    </div>
+    <div id="matches-group"></div>
+    <div id="matches-ko" style="display:none"></div>
+    <div class="save-btn-wrap">
+      <button class="save-btn" onclick="savePredictions()">💾 Sauvegarder mes pronostics</button>
+    </div>
+  </div>
+
+  <!-- PANEL CHAMPION -->
+  <div id="panel-champ" style="display:none">
+    <div class="card">
+      <p class="section-title">Qui va gagner la Coupe du Monde ?</p>
+      <p style="font-size:13px;color:#666;margin-bottom:6px">+10 points bonus si vous trouvez le champion !</p>
+      <div class="champion-grid" id="champ-grid"></div>
+    </div>
+    <div class="champ-pick" id="champ-pick-display">Aucun choix encore</div>
+  </div>
+
+  <!-- PANEL CLASSEMENT -->
+  <div id="panel-lb" style="display:none">
+    <div class="card" style="padding:12px 14px;background:#fff8e1;border:1px solid #f9c700">
+      <p style="font-size:12px;color:#7a5c00;font-weight:600">⚠️ Points mis à jour en temps réel après chaque résultat officiel.</p>
+    </div>
+    <p class="section-title" style="margin-top:4px">Classement général</p>
+    <div id="lb-list"></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== BOUTON ADMIN ===================== -->
+<button class="admin-btn" id="admin-open-btn" onclick="openAdminLogin()" title="Administration">⚙️</button>
+
+<!-- ===================== MODAL ADMIN LOGIN ===================== -->
+<div class="modal-backdrop" id="modal-admin-login">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:16px;font-weight:800">⚙️ Administration</span>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="input-group">
+      <label>Mot de passe admin</label>
+      <input type="password" id="admin-pwd-inp" placeholder="Code admin…" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+    </div>
+    <div class="error-msg" id="admin-login-error">❌ Code incorrect</div>
+    <button class="btn" onclick="doAdminLogin()">🔐 Accéder</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL ADMIN PANEL ===================== -->
+<div class="modal-backdrop" id="modal-admin-panel">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:16px;font-weight:800">⚙️ Saisie des résultats</span>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="info-banner">Saisissez les vrais scores des matchs terminés et cliquez sur Sauvegarder.</div>
+    <div class="tabs-mini" style="margin-bottom:14px">
+      <button class="tab-mini active" id="atab-group" onclick="switchAdminTab('group')">Groupes</button>
+      <button class="tab-mini" id="atab-ko" onclick="switchAdminTab('ko')">Phase finale</button>
+      <button class="tab-mini" id="atab-champ" onclick="switchAdminTab('champ')">Champion</button>
+    </div>
+    <div id="admin-matches-group"></div>
+    <div id="admin-matches-ko" style="display:none"></div>
+    <div id="admin-champ-panel" style="display:none">
+      <div class="card">
+        <p style="font-size:14px;font-weight:700;margin-bottom:10px">🏆 Champion officiel</p>
+        <div class="champion-grid" id="admin-champ-grid"></div>
+        <div class="champ-pick" id="admin-champ-display" style="margin-top:12px">Non défini</div>
+      </div>
+    </div>
+    <button class="save-btn" style="margin-top:10px" onclick="saveAdminResults()">💾 Sauvegarder les résultats</button>
+  </div>
+</div>
+
+<!-- ===================== FIREBASE SDK ===================== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, getDocs,
+  collection, onSnapshot, writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ============================================================
+// 🔥 FIREBASE CONFIG — Remplacez ces valeurs par les vôtres
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBTGPeKexOZYC8RCXx3OhVhTp583XXUidk",
+  authDomain: "babmoulayidrissjeu.firebaseapp.com",
+  databaseURL: "https://babmoulayidrissjeu-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "babmoulayidrissjeu",
+  storageBucket: "babmoulayidrissjeu.firebasestorage.app",
+  messagingSenderId: "751105226590",
+  appId: "1:751105226590:web:7c51a105fc7aeb354381cf",
+  measurementId: "G-Y4Q7E9J894"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ============================================================
+// COMPTES JOUEURS — 18 participants
+// ============================================================
+const ACCOUNTS = {
+  'SAAD':       'ESS4DI',
+  'OMAR':       'VU2T01',
+  'TAOUFIK':    '1VIWD3',
+  'MEHDI':      'Q3YYHJ',
+  'DRISS':      '9729SC',
+  'SAID':       'MUKQ5Z',
+  'IRFANE':     'UAZNPO',
+  'REGRAGUI':   'VRES1V',
+  'AZIZ':       'R7JP7R',
+  'ALI':        'SAIEBZ',
+  'EL BAJI':    '5DWQRI',
+  'ABDERAFIAA': '5WQQ79',
+  'ABDILLAH':   'TUYL2S',
+  'ZAKARIA':    'R5PKJB',
+  'ABDELAZIZ':  'XVQSR7',
+  'REDOUANE':   'JRS33U',
+  'SIMO':       'SM2026',
+  'NOUREDDINE': 'ND2026'
+};
+
+const ADMIN_PWD = 'ADMIN2026';
+
+// ============================================================
+// GROUPES CDM 2026
+// ============================================================
+const GROUPS = {
+  A:['🇲🇽 Mexique','🇿🇦 Afrique du Sud','🇰🇷 Corée du Sud','🇨🇿 Rép. tchèque'],
+  B:['🇨🇦 Canada','🇧🇦 Bosnie-Herz.','🇶🇦 Qatar','🇨🇭 Suisse'],
+  C:['🇧🇷 Brésil','🇲🇦 Maroc','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Écosse','🇭🇹 Haïti'],
+  D:['🇺🇸 États-Unis','🇵🇾 Paraguay','🇦🇺 Australie','🇹🇷 Turquie'],
+  E:['🇩🇪 Allemagne',"🇨🇮 Côte d'Ivoire",'🇪🇨 Équateur','🇨🇼 Curaçao'],
+  F:['🇸🇪 Suède','🇹🇳 Tunisie','🇳🇱 Pays-Bas','🇯🇵 Japon'],
+  G:['🇧🇪 Belgique','🇪🇬 Égypte','🇮🇷 Iran','🇳🇿 Nouvelle-Zélande'],
+  H:['🇪🇸 Espagne','🇨🇻 Cap-Vert','🇸🇦 Arabie saoudite','🇺🇾 Uruguay'],
+  I:['🇫🇷 France','🇸🇳 Sénégal','🇮🇶 Irak','🇳🇴 Norvège'],
+  J:['🇦🇷 Argentine','🇩🇿 Algérie','🇦🇹 Autriche','🇯🇴 Jordanie'],
+  K:['🇵🇹 Portugal','🇨🇩 Congo','🇺🇿 Ouzbékistan','🇨🇴 Colombie'],
+  L:['🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre','🇭🇷 Croatie','🇬🇭 Ghana','🇵🇦 Panama']
+};
+
+// ============================================================
+// MATCHS PHASE DE GROUPES
+// ============================================================
+const MATCHES_GROUP=[
+  {id:'g01',g:'A',h:'🇲🇽 Mexique',a:'🇿🇦 Afrique du Sud',d:'11 juin'},
+  {id:'g02',g:'A',h:'🇰🇷 Corée du Sud',a:'🇨🇿 Rép. tchèque',d:'12 juin'},
+  {id:'g03',g:'B',h:'🇨🇦 Canada',a:'🇧🇦 Bosnie-Herz.',d:'12 juin'},
+  {id:'g04',g:'D',h:'🇺🇸 États-Unis',a:'🇵🇾 Paraguay',d:'13 juin'},
+  {id:'g05',g:'B',h:'🇶🇦 Qatar',a:'🇨🇭 Suisse',d:'13 juin'},
+  {id:'g06',g:'C',h:'🇧🇷 Brésil',a:'🇲🇦 Maroc',d:'14 juin'},
+  {id:'g07',g:'C',h:'🇭🇹 Haïti',a:'🏴󠁧󠁢󠁳󠁣󠁴󠁿 Écosse',d:'14 juin'},
+  {id:'g08',g:'D',h:'🇦🇺 Australie',a:'🇹🇷 Turquie',d:'14 juin'},
+  {id:'g09',g:'E',h:'🇩🇪 Allemagne',a:'🇨🇼 Curaçao',d:'14 juin'},
+  {id:'g10',g:'F',h:'🇳🇱 Pays-Bas',a:'🇯🇵 Japon',d:'14 juin'},
+  {id:'g11',g:'E',h:"🇨🇮 Côte d'Ivoire",a:'🇪🇨 Équateur',d:'15 juin'},
+  {id:'g12',g:'F',h:'🇸🇪 Suède',a:'🇹🇳 Tunisie',d:'15 juin'},
+  {id:'g13',g:'H',h:'🇪🇸 Espagne',a:'🇨🇻 Cap-Vert',d:'15 juin'},
+  {id:'g14',g:'G',h:'🇧🇪 Belgique',a:'🇪🇬 Égypte',d:'15 juin'},
+  {id:'g15',g:'H',h:'🇸🇦 Arabie saoudite',a:'🇺🇾 Uruguay',d:'16 juin'},
+  {id:'g16',g:'G',h:'🇮🇷 Iran',a:'🇳🇿 Nouvelle-Zélande',d:'16 juin'},
+  {id:'g17',g:'I',h:'🇫🇷 France',a:'🇸🇳 Sénégal',d:'16 juin'},
+  {id:'g18',g:'I',h:'🇮🇶 Irak',a:'🇳🇴 Norvège',d:'17 juin'},
+  {id:'g19',g:'J',h:'🇦🇷 Argentine',a:'🇩🇿 Algérie',d:'17 juin'},
+  {id:'g20',g:'J',h:'🇦🇹 Autriche',a:'🇯🇴 Jordanie',d:'17 juin'},
+  {id:'g21',g:'K',h:'🇵🇹 Portugal',a:'🇨🇩 Congo',d:'17 juin'},
+  {id:'g22',g:'L',h:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre',a:'🇭🇷 Croatie',d:'17 juin'},
+  {id:'g23',g:'L',h:'🇬🇭 Ghana',a:'🇵🇦 Panama',d:'18 juin'},
+  {id:'g24',g:'K',h:'🇺🇿 Ouzbékistan',a:'🇨🇴 Colombie',d:'18 juin'},
+  {id:'g25',g:'A',h:'🇨🇿 Rép. tchèque',a:'🇿🇦 Afrique du Sud',d:'18 juin'},
+  {id:'g26',g:'B',h:'🇨🇭 Suisse',a:'🇧🇦 Bosnie-Herz.',d:'18 juin'},
+  {id:'g27',g:'B',h:'🇨🇦 Canada',a:'🇶🇦 Qatar',d:'19 juin'},
+  {id:'g28',g:'A',h:'🇲🇽 Mexique',a:'🇰🇷 Corée du Sud',d:'19 juin'},
+  {id:'g29',g:'D',h:'🇺🇸 États-Unis',a:'🇦🇺 Australie',d:'19 juin'},
+  {id:'g30',g:'C',h:'🏴󠁧󠁢󠁳󠁣󠁴󠁿 Écosse',a:'🇲🇦 Maroc',d:'20 juin'},
+  {id:'g31',g:'C',h:'🇧🇷 Brésil',a:'🇭🇹 Haïti',d:'20 juin'},
+  {id:'g32',g:'D',h:'🇹🇷 Turquie',a:'🇵🇾 Paraguay',d:'20 juin'},
+  {id:'g33',g:'F',h:'🇳🇱 Pays-Bas',a:'🇸🇪 Suède',d:'20 juin'},
+  {id:'g34',g:'E',h:'🇩🇪 Allemagne',a:"🇨🇮 Côte d'Ivoire",d:'20 juin'},
+  {id:'g35',g:'E',h:'🇪🇨 Équateur',a:'🇨🇼 Curaçao',d:'21 juin'},
+  {id:'g36',g:'F',h:'🇹🇳 Tunisie',a:'🇯🇵 Japon',d:'21 juin'},
+  {id:'g37',g:'H',h:'🇪🇸 Espagne',a:'🇸🇦 Arabie saoudite',d:'21 juin'},
+  {id:'g38',g:'G',h:'🇧🇪 Belgique',a:'🇮🇷 Iran',d:'21 juin'},
+  {id:'g39',g:'H',h:'🇺🇾 Uruguay',a:'🇨🇻 Cap-Vert',d:'22 juin'},
+  {id:'g40',g:'G',h:'🇳🇿 Nouvelle-Zélande',a:'🇪🇬 Égypte',d:'22 juin'},
+  {id:'g41',g:'J',h:'🇦🇷 Argentine',a:'🇦🇹 Autriche',d:'22 juin'},
+  {id:'g42',g:'I',h:'🇫🇷 France',a:'🇮🇶 Irak',d:'22 juin'},
+  {id:'g43',g:'I',h:'🇳🇴 Norvège',a:'🇸🇳 Sénégal',d:'23 juin'},
+  {id:'g44',g:'J',h:'🇯🇴 Jordanie',a:'🇩🇿 Algérie',d:'23 juin'},
+  {id:'g45',g:'K',h:'🇵🇹 Portugal',a:'🇺🇿 Ouzbékistan',d:'23 juin'},
+  {id:'g46',g:'L',h:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre',a:'🇬🇭 Ghana',d:'23 juin'},
+  {id:'g47',g:'L',h:'🇵🇦 Panama',a:'🇭🇷 Croatie',d:'24 juin'},
+  {id:'g48',g:'K',h:'🇨🇴 Colombie',a:'🇨🇩 Congo',d:'24 juin'},
+  {id:'g49',g:'B',h:'🇨🇭 Suisse',a:'🇨🇦 Canada',d:'24 juin'},
+  {id:'g50',g:'B',h:'🇧🇦 Bosnie-Herz.',a:'🇶🇦 Qatar',d:'24 juin'},
+  {id:'g51',g:'C',h:'🏴󠁧󠁢󠁳󠁣󠁴󠁿 Écosse',a:'🇧🇷 Brésil',d:'25 juin'},
+  {id:'g52',g:'C',h:'🇲🇦 Maroc',a:'🇭🇹 Haïti',d:'25 juin'},
+  {id:'g53',g:'A',h:'🇨🇿 Rép. tchèque',a:'🇲🇽 Mexique',d:'25 juin'},
+  {id:'g54',g:'A',h:'🇿🇦 Afrique du Sud',a:'🇰🇷 Corée du Sud',d:'25 juin'},
+  {id:'g55',g:'E',h:'🇪🇨 Équateur',a:'🇩🇪 Allemagne',d:'25 juin'},
+  {id:'g56',g:'E',h:"🇨🇼 Curaçao",a:"🇨🇮 Côte d'Ivoire",d:'25 juin'},
+  {id:'g57',g:'F',h:'🇯🇵 Japon',a:'🇸🇪 Suède',d:'26 juin'},
+  {id:'g58',g:'F',h:'🇹🇳 Tunisie',a:'🇳🇱 Pays-Bas',d:'26 juin'},
+  {id:'g59',g:'D',h:'🇹🇷 Turquie',a:'🇺🇸 États-Unis',d:'26 juin'},
+  {id:'g60',g:'D',h:'🇵🇾 Paraguay',a:'🇦🇺 Australie',d:'26 juin'},
+  {id:'g61',g:'I',h:'🇳🇴 Norvège',a:'🇫🇷 France',d:'26 juin'},
+  {id:'g62',g:'I',h:'🇸🇳 Sénégal',a:'🇮🇶 Irak',d:'26 juin'},
+  {id:'g63',g:'H',h:'🇨🇻 Cap-Vert',a:'🇸🇦 Arabie saoudite',d:'27 juin'},
+  {id:'g64',g:'H',h:'🇺🇾 Uruguay',a:'🇪🇸 Espagne',d:'27 juin'},
+  {id:'g65',g:'G',h:'🇪🇬 Égypte',a:'🇮🇷 Iran',d:'27 juin'},
+  {id:'g66',g:'G',h:'🇳🇿 Nouvelle-Zélande',a:'🇧🇪 Belgique',d:'27 juin'},
+  {id:'g67',g:'L',h:'🇵🇦 Panama',a:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre',d:'27 juin'},
+  {id:'g68',g:'L',h:'🇭🇷 Croatie',a:'🇬🇭 Ghana',d:'27 juin'},
+  {id:'g69',g:'K',h:'🇨🇴 Colombie',a:'🇵🇹 Portugal',d:'28 juin'},
+  {id:'g70',g:'K',h:'🇨🇩 Congo',a:'🇺🇿 Ouzbékistan',d:'28 juin'},
+  {id:'g71',g:'J',h:'🇩🇿 Algérie',a:'🇦🇹 Autriche',d:'28 juin'},
+  {id:'g72',g:'J',h:'🇯🇴 Jordanie',a:'🇦🇷 Argentine',d:'28 juin'},
+];
+
+// ============================================================
+// MATCHS PHASE FINALE
+// ============================================================
+const MATCHES_KO=[
+  {id:'k01',r:'32es de finale',h:'1er Gr. A',a:'Meilleur 3e (A/B/C/D)',d:'28-29 juin'},
+  {id:'k02',r:'32es de finale',h:'1er Gr. B',a:'Meilleur 3e (E/F/G/H)',d:'28-29 juin'},
+  {id:'k03',r:'32es de finale',h:'1er Gr. C',a:'2e Gr. F',d:'29-30 juin'},
+  {id:'k04',r:'32es de finale',h:'1er Gr. D',a:'2e Gr. E',d:'29-30 juin'},
+  {id:'k05',r:'32es de finale',h:'1er Gr. E',a:'2e Gr. D',d:'30 juin-1 juil'},
+  {id:'k06',r:'32es de finale',h:'1er Gr. F',a:'2e Gr. C',d:'30 juin-1 juil'},
+  {id:'k07',r:'32es de finale',h:'1er Gr. G',a:'Meilleur 3e (I/J/K/L)',d:'1-2 juillet'},
+  {id:'k08',r:'32es de finale',h:'1er Gr. H',a:'2e Gr. L',d:'1-2 juillet'},
+  {id:'k09',r:'32es de finale',h:'1er Gr. I',a:'2e Gr. J',d:'2-3 juillet'},
+  {id:'k10',r:'32es de finale',h:'1er Gr. J',a:'2e Gr. I',d:'2-3 juillet'},
+  {id:'k11',r:'32es de finale',h:'1er Gr. K',a:'2e Gr. H',d:'3-4 juillet'},
+  {id:'k12',r:'32es de finale',h:'1er Gr. L',a:'2e Gr. G',d:'3-4 juillet'},
+  {id:'k13',r:'16es de finale',h:'Vainq. R32-1',a:'Vainq. R32-2',d:'4-5 juillet'},
+  {id:'k14',r:'16es de finale',h:'Vainq. R32-3',a:'Vainq. R32-4',d:'5-6 juillet'},
+  {id:'k15',r:'16es de finale',h:'Vainq. R32-5',a:'Vainq. R32-6',d:'6-7 juillet'},
+  {id:'k16',r:'16es de finale',h:'Vainq. R32-7',a:'Vainq. R32-8',d:'7-8 juillet'},
+  {id:'k17',r:'16es de finale',h:'Vainq. R32-9',a:'Vainq. R32-10',d:'7-8 juillet'},
+  {id:'k18',r:'16es de finale',h:'Vainq. R32-11',a:'Vainq. R32-12',d:'8-9 juillet'},
+  {id:'k19',r:'Quarts de finale',h:'Vainq. 16e-1',a:'Vainq. 16e-2',d:'9-10 juillet'},
+  {id:'k20',r:'Quarts de finale',h:'Vainq. 16e-3',a:'Vainq. 16e-4',d:'11-12 juillet'},
+  {id:'k21',r:'Quarts de finale',h:'Vainq. 16e-5',a:'Vainq. 16e-6',d:'11-12 juillet'},
+  {id:'k22',r:'Demi-finales',h:'Vainq. QF1',a:'Vainq. QF2',d:'14-15 juillet'},
+  {id:'k23',r:'Demi-finales',h:'Vainq. QF3',a:'Vainq. QF4',d:'15-16 juillet'},
+  {id:'k24',r:'Match pour 3e place',h:'Perdant DF1',a:'Perdant DF2',d:'18 juillet'},
+  {id:'k25',r:'FINALE 🏆',h:'Finaliste 1',a:'Finaliste 2',d:'19 juillet'},
+];
+
+const ALL_TEAMS=[
+  '🇲🇽 Mexique','🇿🇦 Afrique du Sud','🇰🇷 Corée du Sud','🇨🇿 Rép. tchèque',
+  '🇨🇦 Canada','🇧🇦 Bosnie-Herz.','🇶🇦 Qatar','🇨🇭 Suisse',
+  '🇧🇷 Brésil','🇲🇦 Maroc','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Écosse','🇭🇹 Haïti',
+  '🇺🇸 États-Unis','🇵🇾 Paraguay','🇦🇺 Australie','🇹🇷 Turquie',
+  '🇩🇪 Allemagne',"🇨🇮 Côte d'Ivoire",'🇪🇨 Équateur','🇨🇼 Curaçao',
+  '🇸🇪 Suède','🇹🇳 Tunisie','🇳🇱 Pays-Bas','🇯🇵 Japon',
+  '🇧🇪 Belgique','🇪🇬 Égypte','🇮🇷 Iran','🇳🇿 Nouvelle-Zélande',
+  '🇪🇸 Espagne','🇨🇻 Cap-Vert','🇸🇦 Arabie saoudite','🇺🇾 Uruguay',
+  '🇫🇷 France','🇸🇳 Sénégal','🇮🇶 Irak','🇳🇴 Norvège',
+  '🇦🇷 Argentine','🇩🇿 Algérie','🇦🇹 Autriche','🇯🇴 Jordanie',
+  '🇵🇹 Portugal','🇨🇩 Congo','🇺🇿 Ouzbékistan','🇨🇴 Colombie',
+  '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre','🇭🇷 Croatie','🇬🇭 Ghana','🇵🇦 Panama'
+];
+
+const AVATAR_COLORS=['#1a5c2e','#1565c0','#c62828','#6a1b9a','#00695c','#e65100','#4527a0','#558b2f','#880e4f','#0277bd','#4e342e','#37474f','#ad1457','#00838f','#6d4c41','#546e7a','#2e7d32','#7b1fa2'];
+
+// ============================================================
+// ÉTAT LOCAL (miroir des données Firestore)
+// ============================================================
+let ST = { currentPlayer: null, predictions: {}, champions: {}, results: {} };
+let selectedName = null;
+
+// Listeners Firestore actifs (pour les désabonner si besoin)
+let _unsubResults = null;
+let _unsubPredictions = {}; // { playerName: unsubFn }
+let _unsubChampions = null;
+
+// ============================================================
+// UTILITAIRES
+// ============================================================
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function avatarColor(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))&0xfffff;return AVATAR_COLORS[h%AVATAR_COLORS.length]}
+function showToast(msg,dur=2500){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',dur)}
+function hideLoading(){document.getElementById('fb-loading').style.display='none'}
+
+// ============================================================
+// FIRESTORE — CHARGEMENT INITIAL
+// ============================================================
+async function loadST() {
+  try {
+    // Charger les résultats
+    const resultsSnap = await getDocs(collection(db, 'results'));
+    ST.results = {};
+    resultsSnap.forEach(docSnap => {
+      const data = docSnap.data();
+      if (docSnap.id === 'champion') {
+        ST.results.champion = data.team || undefined;
+      } else {
+        ST.results[docSnap.id] = data;
+      }
+    });
+
+    // Charger les champions de tous les joueurs
+    const champsSnap = await getDocs(collection(db, 'champions'));
+    ST.champions = {};
+    champsSnap.forEach(docSnap => {
+      ST.champions[docSnap.id] = docSnap.data().team || null;
+    });
+
+    // Charger les pronostics de tous les joueurs
+    const predsSnap = await getDocs(collection(db, 'predictions'));
+    ST.predictions = {};
+    predsSnap.forEach(docSnap => {
+      ST.predictions[docSnap.id] = docSnap.data() || {};
+    });
+
+  } catch(e) {
+    console.error('Erreur loadST:', e);
+    showToast('⚠️ Erreur de connexion Firebase');
+  }
+}
+
+// ============================================================
+// FIRESTORE — SAUVEGARDE PRONOSTICS DU JOUEUR COURANT
+// ============================================================
+async function savePlayerPredictions(playerName) {
+  if (!playerName) return;
+  try {
+    const data = ST.predictions[playerName] || {};
+    await setDoc(doc(db, 'predictions', playerName), data);
+  } catch(e) {
+    console.error('Erreur savePlayerPredictions:', e);
+    showToast('⚠️ Erreur de sauvegarde');
+  }
+}
+
+// ============================================================
+// FIRESTORE — SAUVEGARDE CHAMPION DU JOUEUR COURANT
+// ============================================================
+async function saveChampion(playerName, team) {
+  if (!playerName) return;
+  try {
+    await setDoc(doc(db, 'champions', playerName), { team: team });
+  } catch(e) {
+    console.error('Erreur saveChampion:', e);
+    showToast('⚠️ Erreur de sauvegarde');
+  }
+}
+
+// ============================================================
+// FIRESTORE — SAUVEGARDE RÉSULTATS (ADMIN)
+// ============================================================
+async function saveResults() {
+  try {
+    const batch = writeBatch(db);
+
+    // Tous les matchs
+    [...MATCHES_GROUP, ...MATCHES_KO].forEach(m => {
+      const r = ST.results[m.id];
+      if (r && r.scoreH !== undefined && r.scoreA !== undefined) {
+        batch.set(doc(db, 'results', m.id), {
+          scoreH: r.scoreH,
+          scoreA: r.scoreA,
+          winner: r.winner
+        });
+      } else {
+        // Si le score a été supprimé (champs vides)
+        batch.delete(doc(db, 'results', m.id));
+      }
+    });
+
+    // Champion officiel
+    if (ST.results.champion) {
+      batch.set(doc(db, 'results', 'champion'), { team: ST.results.champion });
+    }
+
+    await batch.commit();
+  } catch(e) {
+    console.error('Erreur saveResults:', e);
+    showToast('⚠️ Erreur de sauvegarde des résultats');
+    throw e;
+  }
+}
+
+// ============================================================
+// FIRESTORE — ÉCOUTEURS TEMPS RÉEL (onSnapshot)
+// ============================================================
+function initRealtimeListeners() {
+  // 1. Écoute des résultats → met à jour tout le monde
+  if (_unsubResults) _unsubResults();
+  _unsubResults = onSnapshot(collection(db, 'results'), snap => {
+    ST.results = {};
+    snap.forEach(docSnap => {
+      const data = docSnap.data();
+      if (docSnap.id === 'champion') {
+        ST.results.champion = data.team || undefined;
+      } else {
+        ST.results[docSnap.id] = data;
+      }
+    });
+    // Rafraîchir l'affichage si un joueur est connecté
+    if (ST.currentPlayer) {
+      renderMatchesGroup();
+      renderMatchesKO();
+      renderChampGrid();
+      renderLeaderboard();
+      updateMyPtsBar();
+    }
+    renderPlayersGrid();
+  });
+
+  // 2. Écoute des pronostics de tous les joueurs
+  if (_unsubChampions) _unsubChampions();
+  _unsubChampions = onSnapshot(collection(db, 'champions'), snap => {
+    snap.forEach(docSnap => {
+      ST.champions[docSnap.id] = docSnap.data().team || null;
+    });
+    if (ST.currentPlayer) {
+      renderChampGrid();
+      renderLeaderboard();
+      updateMyPtsBar();
+    }
+    renderPlayersGrid();
+  });
+
+  // 3. Écoute des pronostics de tous les joueurs
+  Object.keys(ACCOUNTS).forEach(playerName => {
+    if (_unsubPredictions[playerName]) _unsubPredictions[playerName]();
+    _unsubPredictions[playerName] = onSnapshot(doc(db, 'predictions', playerName), docSnap => {
+      ST.predictions[playerName] = docSnap.exists() ? docSnap.data() : {};
+      if (ST.currentPlayer) {
+        if (ST.currentPlayer === playerName) {
+          renderMatchesGroup();
+          renderMatchesKO();
+        }
+        renderLeaderboard();
+        updateMyPtsBar();
+      }
+      renderPlayersGrid();
+    });
+  });
+}
+
+// ============================================================
+// LOGIN
+// ============================================================
+function renderPlayersGrid(){
+  const grid=document.getElementById('players-grid');
+  const sorted=Object.keys(ACCOUNTS).slice().sort((a,b)=>calcPoints(b)-calcPoints(a));
+  grid.innerHTML=sorted.map(name=>{
+    const col=avatarColor(name);
+    const pts=calcPoints(name);
+    return `<div class="player-chip" onclick="selectPlayer('${name}')">
+      <div class="avatar" style="width:36px;height:36px;background:${col}22;color:${col};font-size:12px">${initials(name)}</div>
+      <div>
+        <div class="player-chip-name">${name}</div>
+        <div class="player-chip-sub">${pts} pts actuels</div>
+      </div>
+      <span style="color:#ccc;font-size:20px;margin-left:auto">›</span>
+    </div>`;
+  }).join('');
+}
+
+function selectPlayer(name){
+  selectedName=name;
+  document.getElementById('step1').style.display='none';
+  document.getElementById('step2').style.display='block';
+  document.getElementById('step1-dot').classList.remove('active');
+  document.getElementById('step2-dot').classList.add('active');
+  document.getElementById('line1').classList.add('done');
+  const col=avatarColor(name);
+  document.getElementById('selected-name-display').innerHTML=`<span style="background:${col}22;color:${col};padding:5px 12px;border-radius:20px;font-size:14px;font-weight:800">${name}</span>`;
+  document.getElementById('inp-password').value='';
+  document.getElementById('login-error').style.display='none';
+  setTimeout(()=>document.getElementById('inp-password').focus(),100);
+}
+
+function backToStep1(){
+  selectedName=null;
+  document.getElementById('step1').style.display='block';
+  document.getElementById('step2').style.display='none';
+  document.getElementById('step1-dot').classList.add('active');
+  document.getElementById('step2-dot').classList.remove('active');
+  document.getElementById('line1').classList.remove('done');
+}
+
+function doLogin(){
+  const pwd=document.getElementById('inp-password').value.trim().toUpperCase();
+  if(!selectedName)return;
+  if(ACCOUNTS[selectedName]===pwd){
+    document.getElementById('login-error').style.display='none';
+    if(!ST.predictions[selectedName])ST.predictions[selectedName]={};
+    ST.currentPlayer=selectedName;
+    openGame(selectedName);
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('inp-password').value='';
+    document.getElementById('inp-password').focus();
+  }
+}
+
+function openGame(name){
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  const col=avatarColor(name);
+  const av=document.getElementById('user-avatar');
+  av.textContent=initials(name);av.style.background=col+'22';av.style.color=col;
+  document.getElementById('user-name-bar').textContent=name;
+  updateMyPtsBar();
+  renderMatchesGroup();renderMatchesKO();renderChampGrid();renderLeaderboard();
+}
+
+function logOut(){
+  ST.currentPlayer=null;
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  backToStep1();renderPlayersGrid();showPanel('pred');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPanel(p){
+  ['pred','champ','lb'].forEach(x=>{
+    document.getElementById('panel-'+x).style.display=x===p?'block':'none';
+    document.getElementById('ntab-'+x).classList.toggle('active',x===p);
+  });
+  if(p==='lb')renderLeaderboard();
+}
+
+function switchMatchTab(t){
+  document.getElementById('matches-group').style.display=t==='group'?'block':'none';
+  document.getElementById('matches-ko').style.display=t==='ko'?'block':'none';
+  document.getElementById('mtab-group').classList.toggle('active',t==='group');
+  document.getElementById('mtab-ko').classList.toggle('active',t==='ko');
+}
+
+// ============================================================
+// RENDU MATCHS
+// ============================================================
+function isPlayed(mid){
+  const r=ST.results[mid];
+  return r&&r.scoreH!==undefined&&r.scoreA!==undefined;
+}
+
+function renderMatchCard(m,container,preds,isKO){
+  const p=preds[m.id]||{};
+  const played=isPlayed(m.id);
+  const r=played?ST.results[m.id]:null;
+  const div=document.createElement('div');
+  div.className='match-card'+(played?' played':'');
+  
+  const shortH=m.h.replace(/\S+\s/,'');
+  const shortA=m.a.replace(/\S+\s/,'');
+  const badgeClass=isKO?'match-badge badge-ko':'match-badge badge-group';
+  const badgeText=isKO?m.r:'Groupe '+m.g;
+
+  let ptsBadge='';
+  if(played&&p){
+    const matchPts=calcMatchPoints(p,r);
+    if(matchPts>0)ptsBadge=`<span class="pts-diff pos">+${matchPts} pts</span>`;
+  }
+
+  const realScoreHtml=played
+    ?`<div class="real-score" style="display:block">⚽ Résultat officiel : <strong>${r.scoreH} – ${r.scoreA}</strong> ${ptsBadge}</div>`
+    :'';
+
+  const lockNote=played?'<div style="font-size:11px;color:#888;text-align:center;margin-top:4px">🔒 Match terminé</div>':'';
+
+  div.innerHTML=`
+    <div class="match-header">
+      <span class="match-date">${m.d}</span>
+      <span class="${badgeClass}">${badgeText}</span>
+    </div>
+    <div class="teams-row">
+      <div class="team-label">${m.h}</div>
+      <div class="vs">VS</div>
+      <div class="team-label">${m.a}</div>
+    </div>
+    ${realScoreHtml}
+    <div class="score-row" ${played?'style="opacity:.5;pointer-events:none"':''}>
+      <input type="number" min="0" max="20" class="score-box" id="sh-${m.id}" placeholder="?" value="${p.scoreH!==undefined?p.scoreH:''}" ${played?'disabled':''}>
+      <div class="score-sep">—</div>
+      <input type="number" min="0" max="20" class="score-box" id="sa-${m.id}" placeholder="?" value="${p.scoreA!==undefined?p.scoreA:''}" ${played?'disabled':''}>
+    </div>
+    <div class="winner-row" ${played?'style="pointer-events:none;opacity:.5"':''}>
+      <button class="w-btn${p.winner==='home'?' sel':''}" onclick="pickW('${m.id}','home',this)">${shortH}</button>
+      <button class="w-btn${p.winner==='draw'?' sel':''}" onclick="pickW('${m.id}','draw',this)">Nul</button>
+      <button class="w-btn${p.winner==='away'?' sel':''}" onclick="pickW('${m.id}','away',this)">${shortA}</button>
+    </div>
+    ${lockNote}`;
+  container.appendChild(div);
+}
+
+function renderMatchesGroup(){
+  const cont=document.getElementById('matches-group');cont.innerHTML='';
+  const preds=ST.predictions[ST.currentPlayer]||{};
+  let curG='';
+  MATCHES_GROUP.forEach(m=>{
+    if(m.g!==curG){
+      curG=m.g;
+      const s=document.createElement('div');s.className='subsection';
+      s.textContent='Groupe '+m.g+' — '+GROUPS[m.g].join(' · ');
+      cont.appendChild(s);
+    }
+    renderMatchCard(m,cont,preds,false);
+  });
+}
+
+function renderMatchesKO(){
+  const cont=document.getElementById('matches-ko');cont.innerHTML='';
+  const preds=ST.predictions[ST.currentPlayer]||{};
+  let curR='';
+  MATCHES_KO.forEach(m=>{
+    if(m.r!==curR){
+      curR=m.r;
+      const s=document.createElement('div');s.className='subsection';s.textContent=m.r;
+      cont.appendChild(s);
+    }
+    renderMatchCard(m,cont,preds,true);
+  });
+}
+
+function pickW(matchId,winner,btn){
+  if(isPlayed(matchId))return;
+  btn.closest('.winner-row').querySelectorAll('.w-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  if(!ST.predictions[ST.currentPlayer])ST.predictions[ST.currentPlayer]={};
+  if(!ST.predictions[ST.currentPlayer][matchId])ST.predictions[ST.currentPlayer][matchId]={};
+  ST.predictions[ST.currentPlayer][matchId].winner=winner;
+}
+
+async function savePredictions(){
+  if(!ST.predictions[ST.currentPlayer])ST.predictions[ST.currentPlayer]={};
+  [...MATCHES_GROUP,...MATCHES_KO].forEach(m=>{
+    if(isPlayed(m.id))return;
+    const sh=document.getElementById('sh-'+m.id);
+    const sa=document.getElementById('sa-'+m.id);
+    if(sh&&sa){
+      if(!ST.predictions[ST.currentPlayer][m.id])ST.predictions[ST.currentPlayer][m.id]={};
+      if(sh.value!=='')ST.predictions[ST.currentPlayer][m.id].scoreH=parseInt(sh.value);
+      if(sa.value!=='')ST.predictions[ST.currentPlayer][m.id].scoreA=parseInt(sa.value);
+    }
+  });
+  await savePlayerPredictions(ST.currentPlayer);
+  updateMyPtsBar();
+  showToast('✅ Pronostics sauvegardés !');
+}
+
+// ============================================================
+// CHAMPION
+// ============================================================
+function renderChampGrid(){
+  const grid=document.getElementById('champ-grid');grid.innerHTML='';
+  const picked=ST.champions[ST.currentPlayer];
+  const champSet=ST.results.champion;
+  ALL_TEAMS.forEach(team=>{
+    const btn=document.createElement('button');
+    btn.className='champ-btn'+(team===picked?' sel':'');
+    btn.textContent=team;
+    if(champSet){btn.disabled=true;btn.style.opacity='.6';}
+    btn.onclick=async()=>{
+      if(champSet)return;
+      ST.champions[ST.currentPlayer]=team;
+      await saveChampion(ST.currentPlayer, team);
+      renderChampGrid();
+      document.getElementById('champ-pick-display').innerHTML='⭐ Votre choix : <strong>'+team+'</strong>';
+      updateMyPtsBar();
+    };
+    grid.appendChild(btn);
+  });
+  if(picked)document.getElementById('champ-pick-display').innerHTML=`⭐ Votre choix : <strong>${picked}</strong>${champSet&&picked===champSet?' 🎉 +10 pts !':''}`;
+  if(champSet&&!picked)document.getElementById('champ-pick-display').innerHTML=`Champion officiel : <strong>${champSet}</strong>`;
+}
+
+// ============================================================
+// CALCUL DES POINTS
+// ============================================================
+function calcMatchPoints(pred,real){
+  if(!pred||!real)return 0;
+  let pts=0;
+  if(pred.scoreH===real.scoreH&&pred.scoreA===real.scoreA){pts+=5;}
+  else{
+    if(pred.scoreH===real.scoreH||pred.scoreA===real.scoreA)pts+=1;
+    if(pred.winner===real.winner)pts+=3;
+  }
+  return pts;
+}
+
+function calcPoints(playerName){
+  let pts=0;
+  const preds=ST.predictions[playerName]||{};
+  Object.keys(ST.results).forEach(mid=>{
+    if(mid==='champion')return;
+    const r=ST.results[mid],p=preds[mid];
+    if(!p||!r)return;
+    pts+=calcMatchPoints(p,r);
+  });
+  if(ST.champions[playerName]&&ST.results.champion===ST.champions[playerName])pts+=10;
+  return pts;
+}
+
+function updateMyPtsBar(){
+  if(!ST.currentPlayer)return;
+  const pts=calcPoints(ST.currentPlayer);
+  document.getElementById('my-pts-display').textContent=pts+' pts';
+  const all=Object.keys(ACCOUNTS).map(n=>calcPoints(n)).sort((a,b)=>b-a);
+  const rank=all.indexOf(pts)+1;
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('my-rank-display').textContent=medals[rank-1]||(rank+'e');
+}
+
+// ============================================================
+// CLASSEMENT
+// ============================================================
+function renderLeaderboard(){
+  const cont=document.getElementById('lb-list');
+  const ranked=Object.keys(ACCOUNTS).map(name=>({
+    name,pts:calcPoints(name),
+    champion:ST.champions[name]||'—',
+    nb:Object.keys(ST.predictions[name]||{}).filter(k=>{const pr=(ST.predictions[name]||{})[k];return pr&&(pr.winner||pr.scoreH!==undefined);}).length
+  })).sort((a,b)=>b.pts-a.pts);
+  const medals=['🥇','🥈','🥉'];
+  const rankClasses=['rank-1','rank-2','rank-3'];
+  cont.innerHTML=ranked.map((p,i)=>{
+    const col=avatarColor(p.name);
+    const isMe=p.name===ST.currentPlayer;
+    const rankCls=i<3?rankClasses[i]:'rank-other';
+    return `<div class="lb-row ${rankCls}${isMe?' me':''}">
+      <div class="rank-medal">${medals[i]||(i+1)+'.'}</div>
+      <div class="avatar" style="width:34px;height:34px;font-size:12px;background:${col}22;color:${col}">${initials(p.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;font-size:14px">${p.name}${isMe?' <span style="background:var(--green);color:#fff;font-size:10px;padding:1px 8px;border-radius:10px;margin-left:4px">vous</span>':''}</div>
+        <div style="font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.nb} pronostic${p.nb>1?'s':''} · 🏆 ${p.champion}</div>
+      </div>
+      <div class="lb-pts">${p.pts}</div>
+    </div>`;
+  }).join('');
+  updateMyPtsBar();
+}
+
+// ============================================================
+// ADMIN — LOGIN
+// ============================================================
+function openAdminLogin(){
+  document.getElementById('admin-pwd-inp').value='';
+  document.getElementById('admin-login-error').style.display='none';
+  document.getElementById('modal-admin-login').classList.add('open');
+  setTimeout(()=>document.getElementById('admin-pwd-inp').focus(),150);
+}
+
+function doAdminLogin(){
+  const pwd=document.getElementById('admin-pwd-inp').value.trim().toUpperCase();
+  if(pwd===ADMIN_PWD){
+    closeAllModals();
+    openAdminPanel();
+  } else {
+    document.getElementById('admin-login-error').style.display='block';
+    document.getElementById('admin-pwd-inp').value='';
+  }
+}
+
+function closeAllModals(){
+  document.querySelectorAll('.modal-backdrop').forEach(m=>m.classList.remove('open'));
+}
+
+// ============================================================
+// ADMIN — PANEL RÉSULTATS
+// ============================================================
+function openAdminPanel(){
+  renderAdminMatches();
+  document.getElementById('modal-admin-panel').classList.add('open');
+}
+
+function switchAdminTab(t){
+  ['group','ko','champ'].forEach(x=>{
+    document.getElementById('admin-matches-'+x+(x==='champ'?'-panel':'')).style.display=x===t?'block':'none';
+    const btn=document.getElementById('atab-'+x);
+    if(btn)btn.classList.toggle('active',x===t);
+  });
+  document.getElementById('admin-matches-group').style.display=t==='group'?'block':'none';
+  document.getElementById('admin-matches-ko').style.display=t==='ko'?'block':'none';
+  document.getElementById('admin-champ-panel').style.display=t==='champ'?'block':'none';
+}
+
+function renderAdminMatches(){
+  renderAdminGroup();
+  renderAdminKO();
+  renderAdminChamp();
+}
+
+function adminMatchRow(m,isKO){
+  const r=ST.results[m.id]||{};
+  const played=r.scoreH!==undefined&&r.scoreA!==undefined;
+  const shortH=m.h.replace(/\S+\s/,'');
+  const shortA=m.a.replace(/\S+\s/,'');
+  return `<div class="admin-score-row">
+    <div class="teams-mini"><span class="status-dot ${played?'done':'upcoming'}" style="display:inline-block;margin-right:5px;vertical-align:middle"></span>${shortH} vs ${shortA}<br><span style="font-size:10px;color:#aaa;font-weight:500">${m.d}</span></div>
+    <input class="admin-score-input" type="number" min="0" max="20" id="ar-h-${m.id}" placeholder="?" value="${r.scoreH!==undefined?r.scoreH:''}">
+    <span class="admin-sep">–</span>
+    <input class="admin-score-input" type="number" min="0" max="20" id="ar-a-${m.id}" placeholder="?" value="${r.scoreA!==undefined?r.scoreA:''}">
+  </div>`;
+}
+
+function renderAdminGroup(){
+  let html='';let curG='';
+  MATCHES_GROUP.forEach(m=>{
+    if(m.g!==curG){curG=m.g;html+=`<div class="subsection">Groupe ${m.g}</div>`;}
+    html+=adminMatchRow(m,false);
+  });
+  document.getElementById('admin-matches-group').innerHTML=html;
+}
+
+function renderAdminKO(){
+  let html='';let curR='';
+  MATCHES_KO.forEach(m=>{
+    if(m.r!==curR){curR=m.r;html+=`<div class="subsection">${m.r}</div>`;}
+    html+=adminMatchRow(m,true);
+  });
+  document.getElementById('admin-matches-ko').innerHTML=html;
+}
+
+function renderAdminChamp(){
+  const grid=document.getElementById('admin-champ-grid');grid.innerHTML='';
+  const picked=ST.results.champion;
+  ALL_TEAMS.forEach(team=>{
+    const btn=document.createElement('button');
+    btn.className='champ-btn'+(team===picked?' sel':'');
+    btn.textContent=team;
+    btn.onclick=()=>{
+      ST.results.champion=team;
+      renderAdminChamp();
+      document.getElementById('admin-champ-display').innerHTML=`🏆 Champion : <strong>${team}</strong>`;
+    };
+    grid.appendChild(btn);
+  });
+  if(picked)document.getElementById('admin-champ-display').innerHTML=`🏆 Champion : <strong>${picked}</strong>`;
+}
+
+async function saveAdminResults(){
+  [...MATCHES_GROUP,...MATCHES_KO].forEach(m=>{
+    const ih=document.getElementById('ar-h-'+m.id);
+    const ia=document.getElementById('ar-a-'+m.id);
+    if(!ih||!ia)return;
+    const sh=ih.value.trim();
+    const sa=ia.value.trim();
+    if(sh!==''&&sa!==''){
+      if(!ST.results[m.id])ST.results[m.id]={};
+      const h=parseInt(sh),a=parseInt(sa);
+      ST.results[m.id].scoreH=h;
+      ST.results[m.id].scoreA=a;
+      ST.results[m.id].winner=h>a?'home':h<a?'away':'draw';
+    } else if(sh===''&&sa===''){
+      delete ST.results[m.id];
+    }
+  });
+
+  try {
+    await saveResults();
+    closeAllModals();
+    if(ST.currentPlayer){
+      renderMatchesGroup();renderMatchesKO();renderChampGrid();renderLeaderboard();updateMyPtsBar();
+    }
+    renderPlayersGrid();
+    showToast('✅ Résultats mis à jour ! Classement recalculé.',3000);
+  } catch(e) {
+    showToast('⚠️ Erreur lors de la sauvegarde');
+  }
+}
+
+// Fermer modal en cliquant backdrop
+document.querySelectorAll('.modal-backdrop').forEach(bd=>{
+  bd.addEventListener('click',e=>{if(e.target===bd)closeAllModals();});
+});
+
+// Exposer les fonctions globalement (nécessaire depuis type="module")
+window.selectPlayer = selectPlayer;
+window.backToStep1 = backToStep1;
+window.doLogin = doLogin;
+window.logOut = logOut;
+window.showPanel = showPanel;
+window.switchMatchTab = switchMatchTab;
+window.pickW = pickW;
+window.savePredictions = savePredictions;
+window.openAdminLogin = openAdminLogin;
+window.doAdminLogin = doAdminLogin;
+window.closeAllModals = closeAllModals;
+window.openAdminPanel = openAdminPanel;
+window.switchAdminTab = switchAdminTab;
+window.saveAdminResults = saveAdminResults;
+
+// ============================================================
+// INIT — Chargement + Listeners temps réel
+// ============================================================
+(async () => {
+  try {
+    await loadST();
+    initRealtimeListeners();
+    renderPlayersGrid();
+  } catch(e) {
+    console.error('Erreur init:', e);
+    showToast('⚠️ Impossible de se connecter à Firebase');
+  } finally {
+    hideLoading();
+  }
+})();
+
+</script>
+</body>
+</html>
